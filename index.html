@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle de Validadores | TICTrens × TESCMOBI</title>
+<style>
+:root{--navy:#142b4a;--blue:#2463a6;--bg:#f3f6fa;--ink:#1e293b;--muted:#64748b;--line:#dbe3ed;--green:#16794b;--red:#b42318;--amber:#9a6700}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 Inter,system-ui,Segoe UI,Arial;color:var(--ink)}
+header{background:linear-gradient(120deg,#102642,#214e7c);color:white;padding:25px max(20px,calc((100% - 1180px)/2))}
+header h1{margin:0 0 5px;font-size:24px}header p{margin:0;color:#d6e5f5}
+main{max-width:1180px;margin:24px auto;padding:0 18px}.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #142b4a0a}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{padding:15px;border:1px solid var(--line);border-radius:10px;background:#fff}.stat b{display:block;font-size:26px;color:var(--navy)}.stat span{color:var(--muted);font-size:13px}
+h2{font-size:17px;margin:0 0 14px;color:var(--navy)}label{display:block;font-size:13px;font-weight:650;margin-bottom:5px;color:#475569}
+input,select,button{font:inherit}input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:white;color:var(--ink)}input:focus,select:focus{outline:2px solid #9cc5ef;border-color:var(--blue)}
+.formgrid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1.6fr auto;gap:10px;align-items:end}
+button{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:650}.primary{background:var(--blue);color:white}.secondary{background:#e8eef6;color:var(--navy)}.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:12px;padding:5px 9px;border-radius:20px;background:#eef2f7;display:inline-block;font-weight:650}.ok{background:#e8f6ee;color:var(--green)}.warn{background:#fff5dc;color:var(--amber)}.bad{background:#fff0ef;color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#475569;background:#f8fafc;position:sticky;top:0}
+.tablewrap{overflow:auto;max-height:520px}.muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.notice{padding:11px 13px;border-radius:9px;background:#fff8e6;border:1px solid #f2dfad;color:#765500;font-size:13px}
+#message{font-size:13px;color:var(--muted);min-height:20px}.hidden{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}.formgrid button{grid-column:span 2}}
+@media(max-width:520px){header h1{font-size:20px}.grid{grid-template-columns:repeat(2,1fr)}main{margin:14px auto}.card{padding:13px}}
+</style></head>
+<body>
+<header><h1>Controle de Validadores</h1><p>TICTrens × TESCMOBI · Registro de envio, recebimento e conferência cronológica</p></header>
+<main>
+<div class="bar"><div><b id="connection">Não conectado ao GitHub</b><div class="muted" style="font-size:12px">Repositório: gisanti/controle-validadores</div></div><div class="row" style="flex:0 1 auto"><button class="secondary" id="connectBtn">Conectar ao GitHub</button><button class="secondary" id="refreshBtn" disabled>Atualizar dados</button></div></div>
+<div class="notice" id="tokenNotice">Para ler e gravar os registros no repositório privado, conecte com um Fine-grained Personal Access Token do GitHub com acesso somente a este repositório e permissão <b>Contents: Read and write</b>. O token fica apenas nesta sessão do navegador e não é gravado no código nem no banco.</div>
+<div class="grid" style="margin:16px 0"><div class="stat"><b id="totalSent">0</b><span>Registros enviados</span></div><div class="stat"><b id="totalReceived">0</b><span>Registros recebidos</span></div><div class="stat"><b id="pending">0</b><span>Aguardando retorno</span></div><div class="stat"><b id="unmatched">0</b><span>Recebidos sem envio</span></div></div>
+<section class="card"><h2>Registrar movimentação</h2><form id="entryForm" class="formgrid">
+<div><label>Movimentação</label><select id="kind" required><option value="ENVIO">Enviado pela TICTrens</option><option value="RECEBIMENTO">Recebido da TESCMOBI</option></select></div>
+<div><label>Número da nota (NF)</label><input id="nf" required inputmode="numeric" placeholder="Ex.: 132"></div>
+<div><label>Número do validador</label><input id="validator" required inputmode="numeric" placeholder="Ex.: 382"></div>
+<div><label>Data da movimentação</label><input id="date" type="date" required></div>
+<div><label>Observações</label><input id="notes" placeholder="Opcional"></div>
+<button class="primary" type="submit" id="saveBtn" disabled>Registrar</button>
+</form><p id="message"></p></section>
+<section class="card"><div class="bar"><h2 style="margin:0">Conferência cronológica</h2><div style="max-width:240px"><input id="search" placeholder="Buscar validador ou NF"></div></div>
+<div class="tablewrap"><table><thead><tr><th>Validador</th><th>Envios (NF · data)</th><th>Recebimentos (NF · data)</th><th>Situação atual</th></tr></thead><tbody id="reconciliation"><tr><td colspan="4" class="muted">Conecte ao GitHub para carregar os dados.</td></tr></tbody></table></div></section>
+<section class="card"><div class="bar"><h2 style="margin:0">Histórico de movimentações</h2><select id="filter" style="max-width:220px"><option value="">Todas as movimentações</option><option value="ENVIO">Somente envios</option><option value="RECEBIMENTO">Somente recebimentos</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>NF</th><th>Validador</th><th>Observações</th><th></th></tr></thead><tbody id="history"><tr><td colspan="6" class="muted">Nenhum dado carregado.</td></tr></tbody></table></div></section>
+<p class="muted" style="font-size:12px">Os registros são gravados em data/validadores.json no repositório privado. Cada gravação cria um commit no GitHub.</p>
+</main>
+<script>
+const OWNER='gisanti',REPO='controle-validadores',FILE='data/validadores.json',API='https://api.github.com';
+let token=sessionStorage.getItem('gh_token')||'',records=[],fileSha=null;
+const $=id=>document.getElementById(id);
+const dateToday=new Date();$('date').value=[dateToday.getFullYear(),String(dateToday.getMonth()+1).padStart(2,'0'),String(dateToday.getDate()).padStart(2,'0')].join('-');
+function msg(s,err=false){$('message').textContent=s;$('message').style.color=err?'#b42318':'#64748b'}
+function headers(){return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}}
+async function gh(url,opts={}){let r=await fetch(API+url,{...opts,headers:{...headers(),...(opts.headers||{})}});let j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.message||('Erro GitHub '+r.status));return j}
+function setConnected(ok){$('connection').textContent=ok?'Conectado ao GitHub · '+OWNER+'/'+REPO:'Não conectado ao GitHub';$('connection').style.color=ok?'#16794b':'#b42318';$('saveBtn').disabled=!ok;$('refreshBtn').disabled=!ok}
+async function load(){const f=await gh('/repos/'+OWNER+'/'+REPO+'/contents/'+FILE);fileSha=f.sha;const raw=decodeURIComponent(escape(atob(f.content.replace(/\n/g,''))));const parsed=JSON.parse(raw);records=Array.isArray(parsed.records)?parsed.records:[];render();setConnected(true);msg('Dados carregados do repositório privado.')}
+async function connect(){let t=token||prompt('Cole seu Fine-grained Personal Access Token do GitHub. Ele será mantido somente nesta sessão:');if(!t)return;token=t;try{await gh('/user');await load();}catch(e){token='';sessionStorage.removeItem('gh_token');setConnected(false);alert('Não foi possível conectar: '+e.message+'. Confira o token, o acesso ao repositório e a permissão Contents.');}}
+async function save(){const record={id:crypto.randomUUID(),type:$('kind').value,nf:$('nf').value.trim(),validator:$('validator').value.trim(),date:$('date').value,notes:$('notes').value.trim(),createdAt:new Date().toISOString()};if(!record.nf||!record.validator||!record.date)return;records.push(record);try{await persist('Registro de movimentação '+record.type+' · validador '+record.validator);$('entryForm').reset();$('date').value=[dateToday.getFullYear(),String(dateToday.getMonth()+1).padStart(2,'0'),String(dateToday.getDate()).padStart(2,'0')].join('-');$('kind').value='ENVIO';render();msg('Movimentação gravada no GitHub.');}catch(e){records=records.filter(x=>x.id!==record.id);render();msg('Falha ao gravar: '+e.message,true)}}
+async function persist(message){const body={message,content:btoa(unescape(encodeURIComponent(JSON.stringify({records},null,2)))),sha:fileSha};const result=await gh('/repos/'+OWNER+'/'+REPO+'/contents/'+FILE,{method:'PUT',body:JSON.stringify(body)});fileSha=result.content.sha;}
+function fmt(d){if(!d)return 'Data não informada';const [y,m,day]=d.split('-');return day+'/'+m+'/'+y}
+function status(list){if(!list.s.length)return list.r.length?'Recebido sem envio localizado':'Sem movimentação';if(!list.r.length)return 'Aguardando recebimento';const s=[...list.s].sort((a,b)=>a.date.localeCompare(b.date)).at(-1),r=[...list.r].sort((a,b)=>a.date.localeCompare(b.date)).at(-1);if(s.date>r.date)return 'Enviado novamente — aguardando novo recebimento';if(r.date>s.date)return 'Recebido após o último envio';return 'Movimentações na mesma data — conferir'}
+function pill(s){let c=s.includes('Recebido após')?'ok':s.includes('Aguardando')||s.includes('Enviado novamente')?'warn':s.includes('sem envio')?'bad':'warn';return '<span class="status '+c+'">'+s+'</span>'}
+function render(){let ids=[...new Set(records.map(x=>x.validator))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let groups=ids.map(id=>({id,s:records.filter(x=>x.validator===id&&x.type==='ENVIO'),r:records.filter(x=>x.validator===id&&x.type==='RECEBIMENTO')}));$('totalSent').textContent=records.filter(x=>x.type==='ENVIO').length;$('totalReceived').textContent=records.filter(x=>x.type==='RECEBIMENTO').length;$('pending').textContent=groups.filter(g=>status(g).includes('Aguardando')||status(g).includes('Enviado novamente')).length;$('unmatched').textContent=groups.filter(g=>status(g).includes('sem envio')).length;
+const q=$('search').value.toLowerCase();$('reconciliation').innerHTML=groups.filter(g=>(g.id+' '+[...g.s,...g.r].map(x=>x.nf).join(' ')).toLowerCase().includes(q)).map(g=>'<tr><td><b>'+esc(g.id)+'</b></td><td>'+g.s.sort((a,b)=>a.date.localeCompare(b.date)).map(x=>esc(x.nf)+' · '+fmt(x.date)).join('<br>')+'</td><td>'+g.r.sort((a,b)=>a.date.localeCompare(b.date)).map(x=>esc(x.nf)+' · '+fmt(x.date)).join('<br>')+'</td><td>'+pill(status(g))+'</td></tr>').join('')||'<tr><td colspan="4" class="muted">Nenhum resultado.</td></tr>';
+const f=$('filter').value;let hist=[...records].filter(x=>!f||x.type===f).sort((a,b)=>b.date.localeCompare(a.date));$('history').innerHTML=hist.map(x=>'<tr><td>'+fmt(x.date)+'</td><td>'+(x.type==='ENVIO'?'Enviado pela TICTrens':'Recebido da TESCMOBI')+'</td><td>'+esc(x.nf)+'</td><td>'+esc(x.validator)+'</td><td>'+esc(x.notes||'')+'</td><td><button class="danger" onclick="removeRecord(\''+x.id+'\')">Excluir</button></td></tr>').join('')||'<tr><td colspan="6" class="muted">Nenhuma movimentação.</td></tr>'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function removeRecord(id){if(!confirm('Excluir esta movimentação do histórico?'))return;const old=records;records=records.filter(x=>x.id!==id);try{await persist('Exclusão de movimentação');render();msg('Movimentação excluída do GitHub.')}catch(e){records=old;render();alert(e.message)}}
+$('connectBtn').onclick=connect;$('refreshBtn').onclick=async()=>{try{await load()}catch(e){msg(e.message,true)}};$('entryForm').onsubmit=e=>{e.preventDefault();save()};$('search').oninput=render;$('filter').onchange=render;
+if(token){connect()}else setConnected(false);
+</script></body></html>
