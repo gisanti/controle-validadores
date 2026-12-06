@@ -1,13 +1,3 @@
 {
-  "records": [
-    {
-      "id": "63692e60-dae3-487c-8855-dca399a86dd9",
-      "type": "ENVIO",
-      "nf": "123",
-      "validator": "382",
-      "date": "2026-12-06",
-      "notes": "",
-      "createdAt": "2026-12-06T21:36:19.534Z"
-    }
-  ]
+  "records": []
 }
